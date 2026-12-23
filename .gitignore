@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+build/
+.env*.local
+data/enquiries.json
+*.tsbuildinfo
+next-env.d.ts
