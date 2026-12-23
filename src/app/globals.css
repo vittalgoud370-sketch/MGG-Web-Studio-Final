@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #080808;
+  --bg-charcoal: #111114;
+  --bg-panel: #17171c;
+  --text-primary: #f7f7f8;
+  --text-silver: #d6d8dc;
+  --text-muted: #9ea4ae;
+  --gold-accent: #d4af6a;
+  --gold-bright: #e5c582;
+  --gold-deep: #9e7b3b;
+}
+
+@theme inline {
+  --color-obsidian: var(--bg-obsidian);
+  --color-charcoal: var(--bg-charcoal);
+  --color-panel: var(--bg-panel);
+  --color-silver: var(--text-silver);
+  --color-gold: var(--gold-accent);
+  --color-gold-bright: var(--gold-bright);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(212, 175, 106, 0.28);
+  color: #ffffff;
+}
+
+/* Subtle metallic hairline divider */
+.hairline-gold {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 106, 0.45) 50%,
+    transparent 100%
+  );
+}
+
+/* Smooth GPU-friendly running animation for the optional MGG companion */
+@keyframes mgg-stride-left {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes mgg-stride-right {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes mgg-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.mgg-mascot-bob {
+  animation: mgg-bob 0.42s ease-in-out infinite;
+}
+
+.mgg-leg-left {
+  transform-origin: 18px 28px;
+  animation: mgg-stride-left 0.42s ease-in-out infinite;
+}
+
+.mgg-leg-right {
+  transform-origin: 26px 28px;
+  animation: mgg-stride-right 0.42s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .mgg-mascot-bob,
+  .mgg-leg-left,
+  .mgg-leg-right {
+    animation: none;
+  }
+}
