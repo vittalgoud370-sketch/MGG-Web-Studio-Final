@@ -220,9 +220,9 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     indexLabel: "Featured Project 01",
     title: "Sports Life Fitness Club",
     category: "Fitness & Gym Website",
-    url: "https://sportslifefitness.in/",
+    url: "https://sportlifefitnessclub.in/",
     featured: true,
-    screenshot: null,
+    screenshot: "/images/portfolio/sports-life-fitness-club.png",
   },
   {
     id: "sri-mallanna-tools",
