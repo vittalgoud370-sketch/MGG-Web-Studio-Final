@@ -92,24 +92,30 @@ function validatePayload(body: unknown): {
   };
 }
 
-async function persistEnquiry(entry: StoredEnquiry): Promise<void> {
-  const dataDir = path.join(process.cwd(), "data");
-  const filePath = path.join(dataDir, "enquiries.json");
-  await fs.mkdir(dataDir, { recursive: true });
-
-  let existing: StoredEnquiry[] = [];
+async function persistEnquiry(entry: StoredEnquiry): Promise<boolean> {
   try {
-    const content = await fs.readFile(filePath, "utf8");
-    const parsed = JSON.parse(content);
-    if (Array.isArray(parsed)) {
-      existing = parsed as StoredEnquiry[];
-    }
-  } catch {
-    existing = [];
-  }
+    const dataDir = path.join(process.cwd(), "data");
+    const filePath = path.join(dataDir, "enquiries.json");
+    await fs.mkdir(dataDir, { recursive: true });
 
-  existing.unshift(entry);
-  await fs.writeFile(filePath, JSON.stringify(existing, null, 2), "utf8");
+    let existing: StoredEnquiry[] = [];
+    try {
+      const content = await fs.readFile(filePath, "utf8");
+      const parsed = JSON.parse(content);
+      if (Array.isArray(parsed)) {
+        existing = parsed as StoredEnquiry[];
+      }
+    } catch {
+      existing = [];
+    }
+
+    existing.unshift(entry);
+    await fs.writeFile(filePath, JSON.stringify(existing, null, 2), "utf8");
+    return true;
+  } catch {
+    // Edge / Workers environments do not provide a writable local filesystem
+    return false;
+  }
 }
 
 async function tryDeliverEmail(entry: StoredEnquiry): Promise<boolean> {
@@ -208,7 +214,7 @@ export async function POST(request: NextRequest) {
     entry.emailDelivered = emailDelivered;
     entry.webhookDelivered = webhookDelivered;
 
-    await persistEnquiry(entry);
+    const stored = await persistEnquiry(entry);
 
     return NextResponse.json(
       {
@@ -216,7 +222,7 @@ export async function POST(request: NextRequest) {
         referenceId: entry.referenceId,
         submittedAt: entry.submittedAt,
         emailDelivered: entry.emailDelivered,
-        stored: true,
+        stored,
       },
       { status: 201 }
     );
