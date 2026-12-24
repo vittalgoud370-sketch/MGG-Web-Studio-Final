@@ -25,7 +25,8 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://mggwebstudio.pages.dev";
 
 export const viewport: Viewport = {
   themeColor: "#080808",
@@ -40,10 +41,10 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND_INFO.company}`,
   },
   description:
-    "MGG Web Studio is a creative digital agency founded by Charantej Goud, crafting professional websites, 3D web experiences, e-commerce platforms, custom applications, mobile apps, SEO, GEO, and brand design.",
+    "MGG Web Studio is a creative digital agency founded by P. Charan Tej Goud, crafting professional websites, 3D web experiences, e-commerce platforms, custom applications, mobile apps, SEO, GEO, and brand design.",
   keywords: [
     "MGG Web Studio",
-    "Charantej Goud",
+    "P. Charan Tej Goud",
     "Web Development Studio",
     "Creative Digital Agency",
     "3D Website Development",
@@ -73,6 +74,12 @@ export const metadata: Metadata = {
       "From professional websites and immersive 3D experiences to applications, creative design and digital growth solutions, we turn your ideas into powerful digital experiences.",
     images: [
       {
+        url: "/images/mgg-logo.png",
+        width: 300,
+        height: 300,
+        alt: "MGG Web Studio Official Logo",
+      },
+      {
         url: "/images/hero-studio.jpg",
         width: 1280,
         height: 720,
@@ -85,7 +92,7 @@ export const metadata: Metadata = {
     title: `${BRAND_INFO.company} — ${BRAND_INFO.tagline}`,
     description:
       "Professional websites, 3D web experiences, applications, creative design, SEO and GEO optimization by MGG Web Studio.",
-    images: ["/images/hero-studio.jpg"],
+    images: ["/images/mgg-logo.png"],
   },
   robots: {
     index: true,
@@ -96,10 +103,6 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
       "max-snippet": -1,
     },
-  },
-  icons: {
-    icon: "/images/mgg-logo.png",
-    apple: "/images/mgg-logo.png",
   },
 };
 
@@ -112,15 +115,27 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: BRAND_INFO.company,
+        url: `${siteUrl}/`,
+        publisher: {
+          "@id": `${siteUrl}/#organization`,
+        },
+      },
+      {
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
         name: BRAND_INFO.company,
         slogan: BRAND_INFO.tagline,
-        url: siteUrl,
+        url: `${siteUrl}/`,
         logo: `${siteUrl}/images/mgg-logo.png`,
         email: BRAND_INFO.email,
         telephone: BRAND_INFO.phoneDisplay,
-        sameAs: BRAND_INFO.instagramProfiles.map((p) => p.url),
+        sameAs: [
+          "https://instagram.com/mggwebstudio",
+          "https://instagram.com/mggcharan",
+        ],
         founder: {
           "@type": "Person",
           name: BRAND_INFO.founder,
@@ -138,8 +153,8 @@ export default function RootLayout({
         "@type": "ProfessionalService",
         "@id": `${siteUrl}/#service`,
         name: BRAND_INFO.company,
-        url: siteUrl,
-        image: `${siteUrl}/images/hero-studio.jpg`,
+        url: `${siteUrl}/`,
+        image: `${siteUrl}/images/mgg-logo.png`,
         description:
           "Creative digital agency offering website development, 3D websites, e-commerce, web and mobile applications, game development, SEO, GEO, video editing, logo design, and graphic design.",
         provider: {
@@ -166,11 +181,13 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-[#080808] text-[#F7F7F8] antialiased">
+      <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
+      </head>
+      <body className="min-h-screen bg-[#080808] text-[#F7F7F8] antialiased">
         {children}
       </body>
     </html>
