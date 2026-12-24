@@ -1,10 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { BRAND_INFO, SERVICES } from "@/data/studio";
-
-export const dynamic = "force-dynamic";
+import { BRAND_INFO, SERVICES } from "../../src/data/studio";
 
 interface ContactPayload {
   fullName: string;
@@ -33,10 +27,7 @@ function validatePayload(body: unknown): {
   data?: ContactPayload;
 } {
   if (!body || typeof body !== "object") {
-    return {
-      valid: false,
-      errors: { form: "Invalid request payload." },
-    };
+    return { valid: false, errors: { form: "Invalid request payload." } };
   }
 
   const raw = body as Record<string, unknown>;
@@ -92,40 +83,15 @@ function validatePayload(body: unknown): {
   };
 }
 
-async function persistEnquiry(entry: StoredEnquiry): Promise<boolean> {
-  try {
-    const dataDir = path.join(process.cwd(), "data");
-    const filePath = path.join(dataDir, "enquiries.json");
-    await fs.mkdir(dataDir, { recursive: true });
+async function tryDeliverEmail(
+  entry: StoredEnquiry,
+  env: Record<string, string | undefined>
+): Promise<boolean> {
+  const apiKey = env.RESEND_API_KEY;
+  const fromEmail = env.CONTACT_FROM_EMAIL;
+  const toEmail = env.CONTACT_TO_EMAIL || BRAND_INFO.email;
 
-    let existing: StoredEnquiry[] = [];
-    try {
-      const content = await fs.readFile(filePath, "utf8");
-      const parsed = JSON.parse(content);
-      if (Array.isArray(parsed)) {
-        existing = parsed as StoredEnquiry[];
-      }
-    } catch {
-      existing = [];
-    }
-
-    existing.unshift(entry);
-    await fs.writeFile(filePath, JSON.stringify(existing, null, 2), "utf8");
-    return true;
-  } catch {
-    // Edge / Workers environments do not provide a writable local filesystem
-    return false;
-  }
-}
-
-async function tryDeliverEmail(entry: StoredEnquiry): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.CONTACT_FROM_EMAIL;
-  const toEmail = process.env.CONTACT_TO_EMAIL || BRAND_INFO.email;
-
-  if (!apiKey || !fromEmail) {
-    return false;
-  }
+  if (!apiKey || !fromEmail) return false;
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -160,11 +126,12 @@ async function tryDeliverEmail(entry: StoredEnquiry): Promise<boolean> {
   }
 }
 
-async function tryDeliverWebhook(entry: StoredEnquiry): Promise<boolean> {
-  const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL;
-  if (!webhookUrl) {
-    return false;
-  }
+async function tryDeliverWebhook(
+  entry: StoredEnquiry,
+  env: Record<string, string | undefined>
+): Promise<boolean> {
+  const webhookUrl = env.ENQUIRY_WEBHOOK_URL;
+  if (!webhookUrl) return false;
 
   try {
     const res = await fetch(webhookUrl, {
@@ -179,12 +146,15 @@ async function tryDeliverWebhook(entry: StoredEnquiry): Promise<boolean> {
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function onRequestPost(context: {
+  request: Request;
+  env: Record<string, string | undefined>;
+}) {
   let body: unknown;
   try {
-    body = await request.json();
+    body = await context.request.json();
   } catch {
-    return NextResponse.json(
+    return Response.json(
       { ok: false, errors: { form: "Malformed JSON request." } },
       { status: 400 }
     );
@@ -192,7 +162,7 @@ export async function POST(request: NextRequest) {
 
   const validation = validatePayload(body);
   if (!validation.valid || !validation.data) {
-    return NextResponse.json(
+    return Response.json(
       { ok: false, errors: validation.errors },
       { status: 400 }
     );
@@ -200,41 +170,27 @@ export async function POST(request: NextRequest) {
 
   const entry: StoredEnquiry = {
     ...validation.data,
-    referenceId: `MGG-${randomUUID().slice(0, 8).toUpperCase()}`,
+    referenceId: `MGG-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
     submittedAt: new Date().toISOString(),
     emailDelivered: false,
     webhookDelivered: false,
   };
 
-  try {
-    const [emailDelivered, webhookDelivered] = await Promise.all([
-      tryDeliverEmail(entry),
-      tryDeliverWebhook(entry),
-    ]);
-    entry.emailDelivered = emailDelivered;
-    entry.webhookDelivered = webhookDelivered;
+  const [emailDelivered, webhookDelivered] = await Promise.all([
+    tryDeliverEmail(entry, context.env),
+    tryDeliverWebhook(entry, context.env),
+  ]);
+  entry.emailDelivered = emailDelivered;
+  entry.webhookDelivered = webhookDelivered;
 
-    const stored = await persistEnquiry(entry);
-
-    return NextResponse.json(
-      {
-        ok: true,
-        referenceId: entry.referenceId,
-        submittedAt: entry.submittedAt,
-        emailDelivered: entry.emailDelivered,
-        stored,
-      },
-      { status: 201 }
-    );
-  } catch {
-    return NextResponse.json(
-      {
-        ok: false,
-        errors: {
-          form: "Unable to record your enquiry right now. Please reach us directly via WhatsApp or email.",
-        },
-      },
-      { status: 500 }
-    );
-  }
+  return Response.json(
+    {
+      ok: true,
+      referenceId: entry.referenceId,
+      submittedAt: entry.submittedAt,
+      emailDelivered: entry.emailDelivered,
+      stored: false,
+    },
+    { status: 201 }
+  );
 }

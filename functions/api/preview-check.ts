@@ -1,7 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
-import { PORTFOLIO_PROJECTS } from "@/data/studio";
-
-export const dynamic = "force-dynamic";
+import { PORTFOLIO_PROJECTS } from "../../src/data/studio";
 
 interface PreviewCheckResult {
   projectId: string;
@@ -57,12 +54,13 @@ function isFrameBlockedByHeaders(
   return { blocked: false, detail: "" };
 }
 
-export async function GET(request: NextRequest) {
-  const id = request.nextUrl.searchParams.get("id");
+export async function onRequestGet(context: { request: Request }) {
+  const url = new URL(context.request.url);
+  const id = url.searchParams.get("id");
   const project = PORTFOLIO_PROJECTS.find((item) => item.id === id);
 
   if (!project) {
-    return NextResponse.json(
+    return Response.json(
       { error: "Unknown portfolio project." },
       { status: 404 }
     );
@@ -90,7 +88,7 @@ export async function GET(request: NextRequest) {
         statusCode: response.status,
         detail: `The destination website returned HTTP ${response.status} and cannot be embedded right now.`,
       };
-      return NextResponse.json(payload);
+      return Response.json(payload);
     }
 
     const htmlText = await response.text();
@@ -105,7 +103,7 @@ export async function GET(request: NextRequest) {
         statusCode: response.status,
         detail: frameCheck.detail,
       };
-      return NextResponse.json(payload);
+      return Response.json(payload);
     }
 
     const payload: PreviewCheckResult = {
@@ -115,7 +113,7 @@ export async function GET(request: NextRequest) {
       statusCode: response.status,
       detail: "Live embedded preview verified.",
     };
-    return NextResponse.json(payload);
+    return Response.json(payload);
   } catch {
     const payload: PreviewCheckResult = {
       projectId: project.id,
@@ -125,6 +123,6 @@ export async function GET(request: NextRequest) {
       detail:
         "The destination website is currently unreachable or blocked by network/DNS resolution.",
     };
-    return NextResponse.json(payload);
+    return Response.json(payload);
   }
 }
