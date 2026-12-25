@@ -51,13 +51,13 @@ export function AboutSection() {
           >
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#121216] p-6 sm:p-8">
               <div className="flex items-center gap-5 border-b border-white/10 pb-6">
-                <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#080808] ring-1 ring-[#D4AF6A]/40">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#080808] ring-1 ring-[#D4AF6A]/45 shadow-lg">
                   <Image
-                    src="/images/mgg-logo.png"
-                    alt="MGG Web Studio emblem"
+                    src="/images/p-charan-tej-goud-mgg-web-studio-founder.jpg"
+                    alt="P. Charan Tej Goud, Founder of MGG Web Studio"
                     fill
                     sizes="80px"
-                    className="object-contain p-1.5"
+                    className="object-cover object-top"
                   />
                 </div>
                 <div>

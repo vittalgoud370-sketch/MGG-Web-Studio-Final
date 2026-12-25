@@ -154,6 +154,7 @@ export default function RootLayout({
           "@type": "Person",
           name: BRAND_INFO.founder,
           jobTitle: "Founder",
+          image: `${siteUrl}/images/p-charan-tej-goud-mgg-web-studio-founder.jpg`,
         },
         contactPoint: [
           {
