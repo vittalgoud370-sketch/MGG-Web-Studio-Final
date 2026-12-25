@@ -28,6 +28,9 @@ const jetbrainsMono = JetBrains_Mono({
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "https://mggwebstudio.pages.dev";
 
+const seoDescription =
+  "MGG Web Studio — Custom websites, 3D web, apps & SEO by P. Charan Tej Goud. Call/WhatsApp: +91 7981614690 | Email: mggwebstudio@gmail.com";
+
 export const viewport: Viewport = {
   themeColor: "#080808",
   width: "device-width",
@@ -36,12 +39,12 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: BRAND_INFO.company,
   title: {
-    default: `${BRAND_INFO.company} — ${BRAND_INFO.tagline}`,
+    default: `${BRAND_INFO.company} — Where Ideas Become Digital Experiences`,
     template: `%s | ${BRAND_INFO.company}`,
   },
-  description:
-    "MGG Web Studio is a creative digital agency founded by P. Charan Tej Goud, crafting professional websites, 3D web experiences, e-commerce platforms, custom applications, mobile apps, SEO, GEO, and brand design.",
+  description: seoDescription,
   keywords: [
     "MGG Web Studio",
     "P. Charan Tej Goud",
@@ -64,35 +67,42 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.png", type: "image/png", sizes: "96x96" },
+      { url: "/icon.png", type: "image/png", sizes: "144x144" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "/",
+    url: "https://mggwebstudio.pages.dev",
     siteName: BRAND_INFO.company,
-    title: `${BRAND_INFO.company} — ${BRAND_INFO.tagline}`,
-    description:
-      "From professional websites and immersive 3D experiences to applications, creative design and digital growth solutions, we turn your ideas into powerful digital experiences.",
+    title: `${BRAND_INFO.company} — Where Ideas Become Digital Experiences`,
+    description: seoDescription,
     images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "MGG Web Studio — Where Ideas Become Digital Experiences",
+      },
       {
         url: "/images/mgg-logo.png",
         width: 300,
         height: 300,
-        alt: "MGG Web Studio Official Logo",
-      },
-      {
-        url: "/images/hero-studio.jpg",
-        width: 1280,
-        height: 720,
-        alt: "MGG Web Studio — Creative Digital Agency",
+        alt: "MGG Web Studio Logo",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND_INFO.company} — ${BRAND_INFO.tagline}`,
-    description:
-      "Professional websites, 3D web experiences, applications, creative design, SEO and GEO optimization by MGG Web Studio.",
-    images: ["/images/mgg-logo.png"],
+    title: `${BRAND_INFO.company} — Where Ideas Become Digital Experiences`,
+    description: seoDescription,
+    images: ["/twitter-image", "/images/mgg-logo.png"],
   },
   robots: {
     index: true,
@@ -118,48 +128,42 @@ export default function RootLayout({
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         name: BRAND_INFO.company,
+        alternateName: ["MGG", "MGG Web Studio Agency"],
         url: `${siteUrl}/`,
         publisher: {
           "@id": `${siteUrl}/#organization`,
         },
       },
       {
-        "@type": "Organization",
+        "@type": ["ProfessionalService", "Organization"],
         "@id": `${siteUrl}/#organization`,
         name: BRAND_INFO.company,
         slogan: BRAND_INFO.tagline,
         url: `${siteUrl}/`,
         logo: `${siteUrl}/images/mgg-logo.png`,
+        image: `${siteUrl}/opengraph-image`,
+        telephone: "+91-7981614690",
         email: BRAND_INFO.email,
-        telephone: BRAND_INFO.phoneDisplay,
+        areaServed: "Hyderabad, Telangana, India",
         sameAs: [
-          "https://instagram.com/mggwebstudio",
-          "https://instagram.com/mggcharan",
+          "https://www.instagram.com/mggwebstudio",
+          "https://www.instagram.com/mggcharan",
+          // TODO: Add Google Maps URL to sameAs once GBP is live
         ],
         founder: {
           "@type": "Person",
           name: BRAND_INFO.founder,
           jobTitle: "Founder",
         },
-        contactPoint: {
-          "@type": "ContactPoint",
-          telephone: BRAND_INFO.phoneDisplay,
-          email: BRAND_INFO.email,
-          contactType: "customer service",
-          availableLanguage: ["English"],
-        },
-      },
-      {
-        "@type": "ProfessionalService",
-        "@id": `${siteUrl}/#service`,
-        name: BRAND_INFO.company,
-        url: `${siteUrl}/`,
-        image: `${siteUrl}/images/mgg-logo.png`,
-        description:
-          "Creative digital agency offering website development, 3D websites, e-commerce, web and mobile applications, game development, SEO, GEO, video editing, logo design, and graphic design.",
-        provider: {
-          "@id": `${siteUrl}/#organization`,
-        },
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            telephone: "+91-7981614690",
+            contactType: "customer service",
+            email: BRAND_INFO.email,
+            availableLanguage: ["English", "Telugu", "Hindi"],
+          },
+        ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "MGG Web Studio Digital Services",
