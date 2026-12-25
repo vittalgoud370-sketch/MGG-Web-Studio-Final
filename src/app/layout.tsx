@@ -85,16 +85,12 @@ export const metadata: Metadata = {
     description: seoDescription,
     images: [
       {
-        url: "/opengraph-image",
+        url: "https://mggwebstudio.pages.dev/images/og-banner.jpg",
+        secureUrl: "https://mggwebstudio.pages.dev/images/og-banner.jpg",
         width: 1200,
         height: 630,
+        type: "image/jpeg",
         alt: "MGG Web Studio — Where Ideas Become Digital Experiences",
-      },
-      {
-        url: "/images/mgg-logo.png",
-        width: 300,
-        height: 300,
-        alt: "MGG Web Studio Logo",
       },
     ],
   },
@@ -102,7 +98,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${BRAND_INFO.company} — Where Ideas Become Digital Experiences`,
     description: seoDescription,
-    images: ["/twitter-image", "/images/mgg-logo.png"],
+    images: ["https://mggwebstudio.pages.dev/images/og-banner.jpg"],
   },
   robots: {
     index: true,
@@ -141,7 +137,7 @@ export default function RootLayout({
         slogan: BRAND_INFO.tagline,
         url: `${siteUrl}/`,
         logo: `${siteUrl}/images/mgg-logo.png`,
-        image: `${siteUrl}/opengraph-image`,
+        image: `${siteUrl}/images/og-banner.jpg`,
         telephone: "+91-7981614690",
         email: BRAND_INFO.email,
         areaServed: "Hyderabad, Telangana, India",
